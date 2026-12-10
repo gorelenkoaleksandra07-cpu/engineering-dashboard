@@ -1186,6 +1186,8 @@
 
       const DENSITY = 1.8; // т/м³
       const STORAGE_KEY = "road_eng_dashboard_variant9_state_v1";
+      const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxBPkjQvKQnjSDU9gHjyTTWmKIP0qiG2lRbyrtlj6a9aUIRDwCMgX-z3JayC219yIo6yg/exec";
+      let lastSentSignature = "";
       const REPORT_TAB_ID = "report";
 
       const MODULES = [
@@ -1732,6 +1734,42 @@
         }
       }
 
+      function sendCalculationToSheets(mod, mState) {
+        if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === "ВАШ_SCRIPT_URL" || !mState.results) return;
+
+        const inputsSummary = mod.fields
+          .map((f) => `${f.symbol}=${String(mState.rawInputs[f.key] ?? "").trim()}`)
+          .join(", ");
+
+        const resultSummary = mod.outputs
+          .map((out) => `${out.symbol}=${formatNumber(mState.results[out.key])} ${out.unit}`)
+          .join("; ");
+
+        const objectName =
+          document.getElementById("objectName")?.value?.trim() ||
+          "Инженерный дашборд (Вариант 9)";
+
+        const signature = `${mod.id}|${inputsSummary}|${resultSummary}|${objectName}`;
+        if (signature === lastSentSignature) return;
+        lastSentSignature = signature;
+
+        const dataToSend = {
+          objectName,
+          result: resultSummary,
+          inputData: inputsSummary,
+          moduleName: mod.tabTitle
+        };
+
+        fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(dataToSend)
+        })
+          .then(() => console.log("Данные отправлены в Google Таблицу:", dataToSend))
+          .catch((err) => console.error("Ошибка отправки в Google Таблицу:", err));
+      }
+
       function renderResultsPanel(mod) {
         const mState = appState.modules[mod.id];
         const errorMessages = Object.values(mState.errors);
@@ -1791,6 +1829,10 @@
             `;
           })
           .join("");
+
+        if (hasResult && !isStale && errorMessages.length === 0) {
+          sendCalculationToSheets(mod, mState);
+        }
 
         if (mod.transfer) {
           const canTransfer = hasResult && !isStale && errorMessages.length === 0;
