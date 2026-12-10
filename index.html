@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Инженерный дашборд дорожного строительства — Вариант 9</title>
+  <style>
+    :root {
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-med: 240ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    :root[data-theme="dark"] {
+      --bg-canvas: #0b0e14;
+      --bg-surface: #121722;
+      --bg-surface-elevated: #182030;
+      --bg-input: #0e131c;
+      --bg-hover: #1f293d;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --accent-contrast: #0b0e14;
+      --secondary-accent: #38bdf8;
+      --secondary-soft: rgba(56, 189, 248, 0.12);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.1);
+      --danger-border: rgba(248, 113, 113, 0.45);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --grid-line: rgba(148, 163, 184, 0.045);
+    }
+
+    :root[data-theme="light"] {
+      --bg-canvas: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: #f8fafc;
+      --bg-input: #ffffff;
+      --bg-hover: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --accent-soft: rgba(217, 119, 6, 0.1);
+      --accent-contrast: #ffffff;
+      --secondary-accent: #0284c7;
+      --secondary-soft: rgba(2, 132, 199, 0.1);
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.06);
+      --danger-border: rgba(220, 38, 38, 0.5);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --grid-line: rgba(15, 23, 42, 0.04);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--transition-med), color var(--transition-med);
+    }
+
+    .app-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 20px 48px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      transition: background-color var(--transition-med), border-color var(--transition-med);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-titles {
+      min-width: 0;
+    }
+
+    .brand-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast), transform 80ms ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-contrast);
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--secondary-soft);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--secondary-accent);
+      font-weight: 600;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--secondary-accent);
+    }
+
+    /* Transfer Action Button */
+    .transfer-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-transfer {
+      width: 100%;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--accent-soft);
+      transition: background-color var(--transition-fast), border-color var(--transition-fast), transform 80ms ease, opacity var(--transition-fast);
+    }
+
+    .btn-transfer:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-transfer:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn-transfer:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .transfer-hint {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .transfer-target-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--secondary-accent);
+      background: var(--secondary-soft);
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .transfer-toast {
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--success-soft);
+      border: 1px solid var(--success);
+      color: var(--success);
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .transfer-toast.visible {
+      display: flex;
+    }
+
+    /* Navigation Tabs */
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 8px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      text-align: left;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      border-color: var(--accent);
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+
+    .tab-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 8px;
+    }
+
+    .tab-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .tab-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      transition: background-color var(--transition-fast);
+    }
+
+    .tab-status-dot.is-valid {
+      background: var(--success);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+    }
+
+    .tab-status-dot.is-invalid {
+      background: var(--danger);
+      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18);
+    }
+
+    .tab-label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .workspace.is-report-view {
+      grid-template-columns: 1fr;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      transition: background-color var(--transition-med), border-color var(--transition-med);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-title {
+      margin: 0 0 4px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .panel-subtitle {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .density-pill {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--secondary-soft);
+      color: var(--secondary-accent);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      white-space: nowrap;
+    }
+
+    /* Formula Strip */
+    .formula-box {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 20px;
+    }
+
+    .formula-caption {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .formula-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--text-primary);
+    }
+
+    .formula-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Form Inputs */
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .field-symbol {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-control {
+      width: 100%;
+      height: 46px;
+      padding: 0 46px 0 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+      -moz-appearance: textfield;
+    }
+
+    .input-control::-webkit-outer-spin-button,
+    .input-control::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .input-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .input-control.is-invalid {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .input-control.is-invalid:focus {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
+    }
+
+    .input-control.is-transferred {
+      border-color: var(--success);
+      box-shadow: 0 0 0 3px var(--success-soft);
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .field-error {
+      min-height: 18px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* Result Cards */
+    .results-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .result-card {
+      position: relative;
+      background: var(--bg-surface-elevated);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      transition: border-color var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast);
+    }
+
+    .result-card.primary {
+      border-color: var(--border-strong);
+    }
+
+    .result-card.has-value.primary {
+      border-color: var(--accent);
+      box-shadow: 0 4px 20px var(--accent-soft);
+    }
+
+    .result-card.is-stale {
+      opacity: 0.65;
+    }
+
+    .result-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .result-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .result-symbol {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .result-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .result-value {
+      font-family: var(--font-mono);
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--text-primary);
+    }
+
+    .result-card.primary .result-value {
+      color: var(--accent);
+    }
+
+    .result-card.secondary-card .result-value {
+      color: var(--secondary-accent);
+    }
+
+    .result-value.is-empty {
+      color: var(--text-muted);
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 600;
+    }
+
+    .result-unit {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .result-sub {
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .validation-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .validation-banner.visible {
+      display: flex;
+    }
+
+    /* Consolidated Report View */
+    .report-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .report-meta {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .report-status-msg {
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--success-soft);
+      border: 1px solid var(--success);
+      color: var(--success);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .report-status-msg.visible {
+      display: flex;
+    }
+
+    .report-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-elevated);
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .report-table th,
+    .report-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .report-table th:last-child,
+    .report-table td:last-child {
+      border-right: none;
+    }
+
+    .report-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .report-table thead th {
+      background: var(--bg-input);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      border-bottom: 2px solid var(--border-strong);
+    }
+
+    .report-module-name {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .report-mono {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+    }
+
+    .report-kv-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+    }
+
+    .report-kv-list li + li {
+      margin-top: 4px;
+    }
+
+    .report-totals-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .report-kpi {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .report-kpi-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .report-kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .summary-strip {
+      margin-top: 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .summary-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+    }
+
+    .summary-metric strong {
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 980px) {
+      .tabs-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .report-totals-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .tabs-nav {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app-shell {
+        padding: 12px 12px 36px;
+      }
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px 16px;
+      }
+      .header-actions {
+        justify-content: space-between;
+      }
+      .inputs-grid {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: 16px;
+      }
+    }
+
+    /* Print Styles */
+    @media print {
+      :root,
+      :root[data-theme="dark"],
+      :root[data-theme="light"] {
+        --bg-canvas: #ffffff;
+        --bg-surface: #ffffff;
+        --bg-surface-elevated: #ffffff;
+        --bg-input: #ffffff;
+        --bg-hover: #ffffff;
+        --text-primary: #000000;
+        --text-secondary: #000000;
+        --text-muted: #000000;
+        --border-subtle: #000000;
+        --border-strong: #000000;
+        --accent: #000000;
+        --secondary-accent: #000000;
+        --danger: #000000;
+        --success: #000000;
+        --shadow-sm: none;
+        --shadow-md: none;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+
+      .app-shell {
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+      }
+
+      .tabs-nav,
+      .header-actions,
+      .report-actions,
+      .transfer-box,
+      .btn,
+      button,
+      .summary-strip {
+        display: none !important;
+      }
+
+      .topbar,
+      .panel,
+      .report-toolbar,
+      .report-kpi,
+      .report-table-wrap {
+        background: #ffffff !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+        border-color: #000000 !important;
+      }
+
+      .report-table-wrap {
+        overflow: visible !important;
+        border: 1px solid #000000 !important;
+        border-radius: 0 !important;
+      }
+
+      .report-table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+        color: #000000 !important;
+      }
+
+      .report-table thead th {
+        background: #f0f0f0 !important;
+        color: #000000 !important;
+        border: 1px solid #000000 !important;
+      }
+
+      .report-table td {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #000000 !important;
+      }
+
+      .report-kpi-val {
+        color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 20h20" />
+            <path d="M5 20l4-10h6l4 10" />
+            <path d="M12 4v6" />
+            <path d="M8 7h8" />
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <div class="brand-kicker">ПТО • Дорожное строительство • Вариант 9</div>
+          <h1 class="brand-title">Инженерный дашборд дорожного строительства</h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost" id="resetActiveBtn" title="Очистить параметры текущей вкладки">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>Сбросить модуль</span>
+        </button>
+
+        <button type="button" class="btn" id="themeToggleBtn" aria-label="Переключить тему оформления">
+          <span id="themeIcon" aria-hidden="true"></span>
+          <span id="themeLabel">Светлая тема</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs-nav" role="tablist" aria-label="Расчётные модули и отчёт" id="tabsNav"></nav>
+
+    <main class="workspace" id="workspace">
+      <section class="panel" id="inputPanel" aria-labelledby="moduleTitle">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" id="moduleTitle"></h2>
+            <p class="panel-subtitle" id="moduleSubtitle"></p>
+          </div>
+          <div class="density-pill" id="densityBadge" style="display: none;"></div>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-caption">Расчётные формулы</div>
+          <div class="formula-list" id="formulaList"></div>
+        </div>
+
+        <form id="calcForm" novalidate>
+          <div class="inputs-grid" id="inputsGrid"></div>
+
+          <div class="form-footer">
+            <span>Допускаются только положительные числа (&gt; 0)</span>
+            <span id="calcModeHint">Мгновенный пересчёт</span>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" id="resultsPanel" aria-labelledby="resultsHeading">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" id="resultsHeading">Результаты расчёта</h2>
+            <p class="panel-subtitle" id="resultsSubtitle">Ключевые проектные объёмы и показатели</p>
+          </div>
+        </div>
+
+        <div class="transfer-toast" id="transferToast" role="status" aria-live="polite">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          <span id="transferToastText"></span>
+        </div>
+
+        <div class="validation-banner" id="validationBanner" role="alert">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span id="validationBannerText"></span>
+        </div>
+
+        <div class="results-stack" id="resultsStack"></div>
+
+        <div class="transfer-box" id="transferBox" style="display: none;">
+          <button type="button" class="btn-transfer" id="transferBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+            <span id="transferBtnLabel"></span>
+          </button>
+          <div class="transfer-hint">
+            <span id="transferHintText"></span>
+            <span class="transfer-target-tag" id="transferTargetTag"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="reportPanel" aria-labelledby="reportHeading" style="display: none;">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" id="reportHeading">Сводный отчёт по проекту</h2>
+            <p class="panel-subtitle">Итоговые входные параметры и расчётные показатели по всем модулям (Вариант 9)</p>
+          </div>
+          <div class="density-pill">ρ грунта = 1.8 т/м³</div>
+        </div>
+
+        <div class="report-toolbar">
+          <div class="report-actions">
+            <button type="button" class="btn btn-primary" id="generateReportBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-3-6.7" />
+                <path d="M21 3v6h-6" />
+              </svg>
+              <span>Сформировать отчёт</span>
+            </button>
+
+            <button type="button" class="btn btn-secondary" id="saveProjectBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                <polyline points="17 21 17 13 7 13 7 21" />
+                <polyline points="7 3 7 8 15 8" />
+              </svg>
+              <span>Сохранить проект</span>
+            </button>
+
+            <button type="button" class="btn" id="printReportBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9" />
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <rect x="6" y="14" width="12" height="8" />
+              </svg>
+              <span>Печать / Экспорт в PDF</span>
+            </button>
+          </div>
+
+          <div class="report-meta" id="reportTimestamp">Обновлено: —</div>
+        </div>
+
+        <div class="report-status-msg" id="reportStatusMsg" role="status" aria-live="polite">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          <span id="reportStatusText"></span>
+        </div>
+
+        <div class="report-table-wrap">
+          <table class="report-table" aria-label="Сводная таблица расчётов по модулям">
+            <thead>
+              <tr>
+                <th>Модуль</th>
+                <th>Формулы</th>
+                <th>Входные данные</th>
+                <th>Результаты расчёта</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="report-totals-grid" id="reportTotalsGrid"></div>
+      </section>
+    </main>
+
+    <footer class="summary-strip" aria-label="Сводка по всем модулям">
+      <div class="summary-title">Сводка по модулям</div>
+      <div class="summary-metrics" id="summaryMetrics"></div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DENSITY = 1.8; // т/м³
+      const STORAGE_KEY = "road_eng_dashboard_variant9_state_v1";
+      const REPORT_TAB_ID = "report";
+
+      const MODULES = [
+        {
+          id: "mod1",
+          tabTitle: "Модуль 1: Объём земляных работ",
+          shortCode: "МОДУЛЬ 01",
+          heading: "Модуль 1: Объём земляных работ",
+          subtitle: "Расчёт объёма выемки/насыпи и массы грунта при плотности ρ = 1.8 т/м³",
+          hasDensity: true,
+          formulas: [
+            "V = L * B * H",
+            "M = V * 1.8"
+          ],
+          fields: [
+            { key: "L", label: "Длина участка", symbol: "L", unit: "м", placeholder: "например, 25.0" },
+            { key: "B", label: "Ширина участка", symbol: "B", unit: "м", placeholder: "например, 8.5" },
+            { key: "H", label: "Глубина / высота слоя", symbol: "H", unit: "м", placeholder: "например, 1.4" }
+          ],
+          outputs: [
+            { key: "V", label: "Объём земляных работ", symbol: "V", unit: "м³", variant: "primary", sub: "V = L × B × H" },
+            { key: "M", label: "Масса грунта", symbol: "M", unit: "т", variant: "secondary-card", sub: "M = V × 1.8 (ρ = 1.8 т/м³)" }
+          ],
+          transfer: {
+            buttonLabel: "Передать Диаметр (м) в Модуль 2",
+            targetModuleId: "mod2",
+            targetFieldKey: "H",
+            targetFieldLabel: "Высота стены H (м)",
+            hint: "Передаёт значение V из Модуля 1 в поле высоты H Модуля 2 и запускает авторасчёт",
+            getValue(results) {
+              return results && typeof results.V === "number" ? results.V : null;
+            }
+          },
+          compute(vals) {
+            const V = vals.L * vals.B * vals.H;
+            const M = V * DENSITY;
+            return { V, M };
+          }
+        },
+        {
+          id: "mod2",
+          tabTitle: "Модуль 2: Объём бетона стены",
+          shortCode: "МОДУЛЬ 02",
+          heading: "Модуль 2: Объём бетона стены",
+          subtitle: "Расчёт объёма трапециевидной подпорной или конструктивной стены",
+          hasDensity: false,
+          formulas: [
+            "V = ((a + b) / 2) * H * L"
+          ],
+          fields: [
+            { key: "a", label: "Толщина / основание a", symbol: "a", unit: "м", placeholder: "например, 0.6" },
+            { key: "b", label: "Толщина / основание b", symbol: "b", unit: "м", placeholder: "например, 0.4" },
+            { key: "H", label: "Высота стены", symbol: "H", unit: "м", placeholder: "например, 2.5" },
+            { key: "L", label: "Длина стены", symbol: "L", unit: "м", placeholder: "например, 18.0" }
+          ],
+          outputs: [
+            { key: "V", label: "Объём бетона стены", symbol: "V", unit: "м³", variant: "primary", sub: "V = ((a + b) / 2) × H × L" }
+          ],
+          transfer: {
+            buttonLabel: "Передать Объём (м³) в Модуль 3",
+            targetModuleId: "mod3",
+            targetFieldKey: "L",
+            targetFieldLabel: "Длина участка L (м)",
+            hint: "Передаёт объём V (м³) из Модуля 2 в поле длины L Модуля 3 и запускает авторасчёт",
+            getValue(results) {
+              return results && typeof results.V === "number" ? results.V : null;
+            }
+          },
+          compute(vals) {
+            const V = ((vals.a + vals.b) / 2) * vals.H * vals.L;
+            return { V };
+          }
+        },
+        {
+          id: "mod3",
+          tabTitle: "Модуль 3: Объём земляных работ",
+          shortCode: "МОДУЛЬ 03",
+          heading: "Модуль 3: Объём земляных работ",
+          subtitle: "Расчёт объёма земляных работ и массы грунта при плотности ρ = 1.8 т/м³",
+          hasDensity: true,
+          formulas: [
+            "V = L * B * H",
+            "M = V * 1.8"
+          ],
+          fields: [
+            { key: "L", label: "Длина участка", symbol: "L", unit: "м", placeholder: "например, 40.0" },
+            { key: "B", label: "Ширина участка", symbol: "B", unit: "м", placeholder: "например, 6.0" },
+            { key: "H", label: "Глубина / высота слоя", symbol: "H", unit: "м", placeholder: "например, 0.9" }
+          ],
+          outputs: [
+            { key: "V", label: "Объём земляных работ", symbol: "V", unit: "м³", variant: "primary", sub: "V = L × B × H" },
+            { key: "M", label: "Масса грунта", symbol: "M", unit: "т", variant: "secondary-card", sub: "M = V × 1.8 (ρ = 1.8 т/м³)" }
+          ],
+          transfer: null,
+          compute(vals) {
+            const V = vals.L * vals.B * vals.H;
+            const M = V * DENSITY;
+            return { V, M };
+          }
+        }
+      ];
+
+      function createInitialModuleState(mod) {
+        const rawInputs = {};
+        for (const f of mod.fields) {
+          rawInputs[f.key] = "";
+        }
+        return {
+          rawInputs,
+          errors: {},
+          results: null,
+          isStale: false,
+          highlightedField: null
+        };
+      }
+
+      const appState = {
+        activeModuleId: MODULES[0].id,
+        theme: "dark",
+        transferNotice: null,
+        reportStatusNotice: null,
+        reportGeneratedAt: null,
+        modules: {}
+      };
+
+      for (const mod of MODULES) {
+        appState.modules[mod.id] = createInitialModuleState(mod);
+      }
+
+      // DOM elements
+      const tabsNavEl = document.getElementById("tabsNav");
+      const workspaceEl = document.getElementById("workspace");
+      const inputPanelEl = document.getElementById("inputPanel");
+      const resultsPanelEl = document.getElementById("resultsPanel");
+      const reportPanelEl = document.getElementById("reportPanel");
+      const moduleTitleEl = document.getElementById("moduleTitle");
+      const moduleSubtitleEl = document.getElementById("moduleSubtitle");
+      const densityBadgeEl = document.getElementById("densityBadge");
+      const formulaListEl = document.getElementById("formulaList");
+      const inputsGridEl = document.getElementById("inputsGrid");
+      const validationBannerEl = document.getElementById("validationBanner");
+      const validationBannerTextEl = document.getElementById("validationBannerText");
+      const resultsStackEl = document.getElementById("resultsStack");
+      const summaryMetricsEl = document.getElementById("summaryMetrics");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const themeIconEl = document.getElementById("themeIcon");
+      const themeLabelEl = document.getElementById("themeLabel");
+      const resetActiveBtn = document.getElementById("resetActiveBtn");
+      const transferBoxEl = document.getElementById("transferBox");
+      const transferBtnEl = document.getElementById("transferBtn");
+      const transferBtnLabelEl = document.getElementById("transferBtnLabel");
+      const transferHintTextEl = document.getElementById("transferHintText");
+      const transferTargetTagEl = document.getElementById("transferTargetTag");
+      const transferToastEl = document.getElementById("transferToast");
+      const transferToastTextEl = document.getElementById("transferToastText");
+      const generateReportBtn = document.getElementById("generateReportBtn");
+      const saveProjectBtn = document.getElementById("saveProjectBtn");
+      const printReportBtn = document.getElementById("printReportBtn");
+      const reportTimestampEl = document.getElementById("reportTimestamp");
+      const reportStatusMsgEl = document.getElementById("reportStatusMsg");
+      const reportStatusTextEl = document.getElementById("reportStatusText");
+      const reportTableBodyEl = document.getElementById("reportTableBody");
+      const reportTotalsGridEl = document.getElementById("reportTotalsGrid");
+
+      function getModuleById(id) {
+        return MODULES.find((m) => m.id === id) || MODULES[0];
+      }
+
+      function getActiveModule() {
+        return getModuleById(appState.activeModuleId);
+      }
+
+      function isReportTabActive() {
+        return appState.activeModuleId === REPORT_TAB_ID;
+      }
+
+      function validateFieldValue(rawStr) {
+        const trimmed = String(rawStr ?? "").trim().replace(",", ".");
+        if (trimmed === "") {
+          return { valid: false, empty: true, num: null, message: "" };
+        }
+        const num = Number(trimmed);
+        if (!Number.isFinite(num)) {
+          return {
+            valid: false,
+            empty: false,
+            num: null,
+            message: "Введите корректное число больше 0"
+          };
+        }
+        if (num < 0) {
+          return {
+            valid: false,
+            empty: false,
+            num,
+            message: "Отрицательные числа запрещены (значение должно быть > 0)"
+          };
+        }
+        if (num === 0) {
+          return {
+            valid: false,
+            empty: false,
+            num,
+            message: "Ноль запрещён (значение должно быть больше 0)"
+          };
+        }
+        return { valid: true, empty: false, num, message: "" };
+      }
+
+      function evaluateModule(mod) {
+        const modState = appState.modules[mod.id];
+        const nextErrors = {};
+        const parsedValues = {};
+        let hasAnyError = false;
+        let hasAnyEmpty = false;
+
+        for (const field of mod.fields) {
+          const check = validateFieldValue(modState.rawInputs[field.key]);
+          if (!check.valid) {
+            if (!check.empty) {
+              nextErrors[field.key] = check.message;
+              hasAnyError = true;
+            } else {
+              hasAnyEmpty = true;
+            }
+          } else {
+            parsedValues[field.key] = check.num;
+          }
+        }
+
+        modState.errors = nextErrors;
+
+        if (!hasAnyError && !hasAnyEmpty) {
+          const computed = mod.compute(parsedValues);
+          const allFinite = Object.values(computed).every((v) => Number.isFinite(v));
+          modState.results = allFinite ? computed : null;
+          modState.isStale = false;
+        } else {
+          if (modState.results !== null) {
+            modState.isStale = true;
+          }
+        }
+      }
+
+      function recalculateAllModules() {
+        for (const mod of MODULES) {
+          evaluateModule(mod);
+        }
+        appState.reportGeneratedAt = new Date().toLocaleString("ru-RU");
+      }
+
+      function saveProjectToStorage() {
+        try {
+          const payload = {
+            version: 1,
+            savedAt: new Date().toISOString(),
+            activeModuleId: appState.activeModuleId,
+            theme: appState.theme,
+            reportGeneratedAt: appState.reportGeneratedAt,
+            modules: {}
+          };
+
+          for (const mod of MODULES) {
+            const mState = appState.modules[mod.id];
+            payload.modules[mod.id] = {
+              rawInputs: { ...mState.rawInputs },
+              results: mState.results ? { ...mState.results } : null,
+              isStale: Boolean(mState.isStale),
+              highlightedField: mState.highlightedField || null
+            };
+          }
+
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function loadProjectFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return false;
+
+          if (parsed.theme === "dark" || parsed.theme === "light") {
+            appState.theme = parsed.theme;
+          }
+
+          const validTabIds = [...MODULES.map((m) => m.id), REPORT_TAB_ID];
+          if (typeof parsed.activeModuleId === "string" && validTabIds.includes(parsed.activeModuleId)) {
+            appState.activeModuleId = parsed.activeModuleId;
+          }
+
+          if (typeof parsed.reportGeneratedAt === "string") {
+            appState.reportGeneratedAt = parsed.reportGeneratedAt;
+          }
+
+          if (parsed.modules && typeof parsed.modules === "object") {
+            for (const mod of MODULES) {
+              const savedMod = parsed.modules[mod.id];
+              if (savedMod && typeof savedMod === "object") {
+                const mState = appState.modules[mod.id];
+                for (const field of mod.fields) {
+                  if (savedMod.rawInputs && typeof savedMod.rawInputs[field.key] === "string") {
+                    mState.rawInputs[field.key] = savedMod.rawInputs[field.key];
+                  }
+                }
+                mState.highlightedField =
+                  typeof savedMod.highlightedField === "string" ? savedMod.highlightedField : null;
+                evaluateModule(mod);
+              }
+            }
+          }
+
+          appState.reportStatusNotice = "Состояние проекта восстановлено из localStorage.";
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function formatNumber(num) {
+        if (typeof num !== "number" || !Number.isFinite(num)) return "—";
+        return new Intl.NumberFormat("ru-RU", {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 4
+        }).format(num);
+      }
+
+      function formatTransferInputValue(num) {
+        if (typeof num !== "number" || !Number.isFinite(num)) return "";
+        return String(Number(num.toPrecision(12)));
+      }
+
+      function executeTransfer(sourceMod) {
+        if (!sourceMod || !sourceMod.transfer) return;
+        const sourceState = appState.modules[sourceMod.id];
+        const hasErrors = Object.keys(sourceState.errors).length > 0;
+        if (!sourceState.results || sourceState.isStale || hasErrors) return;
+
+        const val = sourceMod.transfer.getValue(sourceState.results);
+        if (typeof val !== "number" || !Number.isFinite(val) || val <= 0) return;
+
+        const targetMod = getModuleById(sourceMod.transfer.targetModuleId);
+        const targetState = appState.modules[targetMod.id];
+        const targetFieldKey = sourceMod.transfer.targetFieldKey;
+
+        targetState.rawInputs[targetFieldKey] = formatTransferInputValue(val);
+        targetState.highlightedField = targetFieldKey;
+        evaluateModule(targetMod);
+
+        appState.activeModuleId = targetMod.id;
+        appState.transferNotice = `Передано ${formatNumber(val)} из ${sourceMod.shortCode} в поле ${targetFieldKey} (${targetMod.shortCode}). Выполнен авторасчёт.`;
+        appState.reportStatusNotice = null;
+
+        renderAll();
+      }
+
+      function applyTheme(theme) {
+        appState.theme = theme;
+        document.documentElement.setAttribute("data-theme", theme);
+        if (theme === "dark") {
+          themeLabelEl.textContent = "Светлая тема";
+          themeIconEl.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
+        } else {
+          themeLabelEl.textContent = "Тёмная тема";
+          themeIconEl.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+        }
+      }
+
+      function renderTabs() {
+        tabsNavEl.innerHTML = "";
+
+        for (const mod of MODULES) {
+          const isSelected = mod.id === appState.activeModuleId;
+          const mState = appState.modules[mod.id];
+          const hasErrors = Object.keys(mState.errors).length > 0;
+          const hasComputed = mState.results !== null && !mState.isStale && !hasErrors;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab-btn";
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("aria-selected", String(isSelected));
+          btn.setAttribute("id", `tab-${mod.id}`);
+
+          const dotClass = hasErrors
+            ? "tab-status-dot is-invalid"
+            : hasComputed
+              ? "tab-status-dot is-valid"
+              : "tab-status-dot";
+
+          btn.innerHTML = `
+            <span class="tab-meta">
+              <span class="tab-code">${mod.shortCode}</span>
+              <span class="${dotClass}" title="${hasErrors ? "Ошибка ввода" : hasComputed ? "Рассчитано" : "Ожидание данных"}"></span>
+            </span>
+            <span class="tab-label">${mod.tabTitle}</span>
+          `;
+
+          btn.addEventListener("click", () => {
+            if (appState.activeModuleId !== mod.id) {
+              appState.activeModuleId = mod.id;
+              appState.transferNotice = null;
+              appState.reportStatusNotice = null;
+              renderAll();
+            }
+          });
+
+          tabsNavEl.appendChild(btn);
+        }
+
+        const reportSelected = isReportTabActive();
+        const reportBtn = document.createElement("button");
+        reportBtn.type = "button";
+        reportBtn.className = "tab-btn";
+        reportBtn.setAttribute("role", "tab");
+        reportBtn.setAttribute("aria-selected", String(reportSelected));
+        reportBtn.setAttribute("id", "tab-report");
+
+        reportBtn.innerHTML = `
+          <span class="tab-meta">
+            <span class="tab-code">ОТЧЁТ • ПТО</span>
+            <span class="tab-status-dot is-valid" title="Сводка по проекту"></span>
+          </span>
+          <span class="tab-label">Сводный отчёт</span>
+        `;
+
+        reportBtn.addEventListener("click", () => {
+          if (!isReportTabActive()) {
+            appState.activeModuleId = REPORT_TAB_ID;
+            appState.transferNotice = null;
+            if (!appState.reportGeneratedAt) {
+              appState.reportGeneratedAt = new Date().toLocaleString("ru-RU");
+            }
+            renderAll();
+          }
+        });
+
+        tabsNavEl.appendChild(reportBtn);
+      }
+
+      function renderActiveModuleForm() {
+        const mod = getActiveModule();
+        const mState = appState.modules[mod.id];
+
+        moduleTitleEl.textContent = mod.heading;
+        moduleSubtitleEl.textContent = mod.subtitle;
+
+        if (mod.hasDensity) {
+          densityBadgeEl.style.display = "inline-flex";
+          densityBadgeEl.textContent = `ρ = ${DENSITY.toFixed(1)} т/м³`;
+        } else {
+          densityBadgeEl.style.display = "none";
+        }
+
+        formulaListEl.innerHTML = mod.formulas
+          .map((f) => `<span class="formula-item">${f}</span>`)
+          .join("");
+
+        inputsGridEl.innerHTML = "";
+
+        for (const field of mod.fields) {
+          const rawVal = mState.rawInputs[field.key] ?? "";
+          const errMsg = mState.errors[field.key] || "";
+          const isInvalid = Boolean(errMsg);
+          const isTransferred = mState.highlightedField === field.key;
+
+          const fieldWrapper = document.createElement("div");
+          fieldWrapper.className = "field";
+
+          const inputId = `input-${mod.id}-${field.key}`;
+          const errorId = `error-${mod.id}-${field.key}`;
+
+          const extraInputClass = [
+            isInvalid ? "is-invalid" : "",
+            isTransferred ? "is-transferred" : ""
+          ].filter(Boolean).join(" ");
+
+          fieldWrapper.innerHTML = `
+            <div class="field-label-row">
+              <label class="field-label" for="${inputId}">${field.label}</label>
+              <span class="field-symbol">${field.symbol}${isTransferred ? " • передано" : ""}</span>
+            </div>
+            <div class="input-wrap">
+              <input
+                type="number"
+                inputmode="decimal"
+                step="any"
+                min="0.000001"
+                id="${inputId}"
+                name="${field.key}"
+                class="input-control ${extraInputClass}"
+                value="${escapeAttr(rawVal)}"
+                placeholder="${escapeAttr(field.placeholder)}"
+                aria-invalid="${String(isInvalid)}"
+                aria-describedby="${errorId}"
+              />
+              <span class="input-unit">${field.unit}</span>
+            </div>
+            <div class="field-error" id="${errorId}" role="alert">${escapeHtml(errMsg)}</div>
+          `;
+
+          const inputEl = fieldWrapper.querySelector("input");
+          inputEl.addEventListener("keydown", (e) => {
+            if (e.key === "-") {
+              e.preventDefault();
+            }
+          });
+
+          inputEl.addEventListener("input", (e) => {
+            mState.rawInputs[field.key] = e.target.value;
+            if (mState.highlightedField === field.key) {
+              mState.highlightedField = null;
+            }
+            appState.transferNotice = null;
+            appState.reportStatusNotice = null;
+            evaluateModule(mod);
+            renderTabs();
+            renderFieldStatesOnly(mod);
+            renderResultsPanel(mod);
+            renderSummaryStrip();
+          });
+
+          inputsGridEl.appendChild(fieldWrapper);
+        }
+      }
+
+      function renderFieldStatesOnly(mod) {
+        const mState = appState.modules[mod.id];
+        for (const field of mod.fields) {
+          const inputEl = document.getElementById(`input-${mod.id}-${field.key}`);
+          const errorEl = document.getElementById(`error-${mod.id}-${field.key}`);
+          if (!inputEl || !errorEl) continue;
+
+          const errMsg = mState.errors[field.key] || "";
+          const isInvalid = Boolean(errMsg);
+          inputEl.classList.toggle("is-invalid", isInvalid);
+          inputEl.classList.toggle("is-transferred", mState.highlightedField === field.key);
+          inputEl.setAttribute("aria-invalid", String(isInvalid));
+          errorEl.textContent = errMsg;
+        }
+      }
+
+      function renderResultsPanel(mod) {
+        const mState = appState.modules[mod.id];
+        const errorMessages = Object.values(mState.errors);
+
+        if (appState.transferNotice) {
+          transferToastEl.classList.add("visible");
+          transferToastTextEl.textContent = appState.transferNotice;
+        } else {
+          transferToastEl.classList.remove("visible");
+          transferToastTextEl.textContent = "";
+        }
+
+        if (errorMessages.length > 0) {
+          validationBannerEl.classList.add("visible");
+          validationBannerTextEl.textContent = errorMessages[0];
+        } else {
+          validationBannerEl.classList.remove("visible");
+          validationBannerTextEl.textContent = "";
+        }
+
+        const hasResult = mState.results !== null;
+        const isStale = Boolean(mState.isStale);
+
+        resultsStackEl.innerHTML = mod.outputs
+          .map((out) => {
+            const rawNum = hasResult ? mState.results[out.key] : null;
+            const formatted = hasResult ? formatNumber(rawNum) : "—";
+            const cardClasses = [
+              "result-card",
+              out.variant || "",
+              hasResult && !isStale ? "has-value" : "",
+              hasResult && isStale ? "is-stale" : ""
+            ]
+              .filter(Boolean)
+              .join(" ");
+
+            const valueClasses = ["result-value", !hasResult ? "is-empty" : ""].join(" ");
+
+            const statusNote = !hasResult
+              ? `${out.sub} • заполните все параметры (> 0)`
+              : isStale
+                ? `${out.sub} • требуется корректный ввод`
+                : out.sub;
+
+            return `
+              <article class="${cardClasses}">
+                <div class="result-top">
+                  <span class="result-label">${out.label}</span>
+                  <span class="result-symbol">${out.symbol}</span>
+                </div>
+                <div class="result-value-row">
+                  <span class="${valueClasses}">${formatted}</span>
+                  <span class="result-unit">${out.unit}</span>
+                </div>
+                <div class="result-sub">${statusNote}</div>
+              </article>
+            `;
+          })
+          .join("");
+
+        if (mod.transfer) {
+          const canTransfer = hasResult && !isStale && errorMessages.length === 0;
+          transferBoxEl.style.display = "flex";
+          transferBtnLabelEl.textContent = mod.transfer.buttonLabel;
+          transferHintTextEl.textContent = mod.transfer.hint;
+          transferTargetTagEl.textContent = `${getModuleById(mod.transfer.targetModuleId).shortCode} → ${mod.transfer.targetFieldLabel}`;
+          transferBtnEl.disabled = !canTransfer;
+          transferBtnEl.onclick = () => executeTransfer(mod);
+        } else {
+          transferBoxEl.style.display = "none";
+          transferBtnEl.onclick = null;
+        }
+      }
+
+      function renderReportView() {
+        reportTimestampEl.textContent = appState.reportGeneratedAt
+          ? `Обновлено: ${appState.reportGeneratedAt}`
+          : "Обновлено: —";
+
+        if (appState.reportStatusNotice) {
+          reportStatusMsgEl.classList.add("visible");
+          reportStatusTextEl.textContent = appState.reportStatusNotice;
+        } else {
+          reportStatusMsgEl.classList.remove("visible");
+          reportStatusTextEl.textContent = "";
+        }
+
+        let totalEarthVolume = 0;
+        let totalEarthMass = 0;
+        let totalConcreteVolume = 0;
+
+        const rowsHtml = MODULES.map((mod) => {
+          const mState = appState.modules[mod.id];
+          const hasErrors = Object.keys(mState.errors).length > 0;
+          const validRes = mState.results && !mState.isStale && !hasErrors ? mState.results : null;
+
+          if (validRes && typeof validRes.V === "number") {
+            if (mod.hasDensity) {
+              totalEarthVolume += validRes.V;
+              if (typeof validRes.M === "number") {
+                totalEarthMass += validRes.M;
+              }
+            } else {
+              totalConcreteVolume += validRes.V;
+            }
+          }
+
+          const inputsItems = mod.fields
+            .map((f) => {
+              const raw = String(mState.rawInputs[f.key] ?? "").trim();
+              const displayVal = raw !== "" ? `${escapeHtml(raw)} ${escapeHtml(f.unit)}` : `— ${escapeHtml(f.unit)}`;
+              const errNote = mState.errors[f.key] ? ` <span style="color:var(--danger);">(ошибка)</span>` : "";
+              return `<li><strong>${escapeHtml(f.symbol)}</strong> (${escapeHtml(f.label)}): ${displayVal}${errNote}</li>`;
+            })
+            .join("");
+
+          const outputsItems = mod.outputs
+            .map((out) => {
+              const numVal = validRes && typeof validRes[out.key] === "number" ? validRes[out.key] : null;
+              const formatted = numVal !== null ? `${formatNumber(numVal)} ${escapeHtml(out.unit)}` : `— ${escapeHtml(out.unit)}`;
+              const staleTag =
+                !validRes && mState.results !== null
+                  ? ` <span style="font-size:0.78em;">(устарело)</span>`
+                  : "";
+              return `<li><strong>${escapeHtml(out.symbol)}</strong> (${escapeHtml(out.label)}): <strong>${formatted}</strong>${staleTag}</li>`;
+            })
+            .join("");
+
+          const formulasText = mod.formulas.map((fm) => escapeHtml(fm)).join("<br />");
+
+          return `
+            <tr>
+              <td>
+                <div class="report-module-name">${escapeHtml(mod.tabTitle)}</div>
+                <div class="report-mono" style="color:var(--text-secondary);margin-top:4px;">${escapeHtml(mod.shortCode)}</div>
+              </td>
+              <td class="report-mono">${formulasText}</td>
+              <td><ul class="report-kv-list">${inputsItems}</ul></td>
+              <td><ul class="report-kv-list">${outputsItems}</ul></td>
+            </tr>
+          `;
+        }).join("");
+
+        reportTableBodyEl.innerHTML = rowsHtml;
+
+        reportTotalsGridEl.innerHTML = `
+          <div class="report-kpi">
+            <div class="report-kpi-label">Земляные работы (Модули 1 и 3), V</div>
+            <div class="report-kpi-val">${formatNumber(totalEarthVolume)} м³</div>
+          </div>
+          <div class="report-kpi">
+            <div class="report-kpi-label">Общая масса грунта (ρ = 1.8 т/м³), M</div>
+            <div class="report-kpi-val">${formatNumber(totalEarthMass)} т</div>
+          </div>
+          <div class="report-kpi">
+            <div class="report-kpi-label">Объём бетона стены (Модуль 2), V</div>
+            <div class="report-kpi-val">${formatNumber(totalConcreteVolume)} м³</div>
+          </div>
+        `;
+      }
+
+      function renderSummaryStrip() {
+        const items = MODULES.map((mod) => {
+          const mState = appState.modules[mod.id];
+          const hasErrors = Object.keys(mState.errors).length > 0;
+          const vText =
+            mState.results && typeof mState.results.V === "number" && !hasErrors
+              ? `${formatNumber(mState.results.V)} м³`
+              : "—";
+          return `<span><strong>${mod.shortCode}:</strong> V = ${vText}</span>`;
+        });
+        summaryMetricsEl.innerHTML = items.join("");
+      }
+
+      function renderViewMode() {
+        const reportMode = isReportTabActive();
+        workspaceEl.classList.toggle("is-report-view", reportMode);
+        inputPanelEl.style.display = reportMode ? "none" : "";
+        resultsPanelEl.style.display = reportMode ? "none" : "";
+        reportPanelEl.style.display = reportMode ? "" : "none";
+        resetActiveBtn.style.display = reportMode ? "none" : "";
+      }
+
+      function renderAll() {
+        renderViewMode();
+        renderTabs();
+        if (isReportTabActive()) {
+          renderReportView();
+        } else {
+          renderActiveModuleForm();
+          renderResultsPanel(getActiveModule());
+        }
+        renderSummaryStrip();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, "&#39;");
+      }
+
+      themeToggleBtn.addEventListener("click", () => {
+        applyTheme(appState.theme === "dark" ? "light" : "dark");
+      });
+
+      resetActiveBtn.addEventListener("click", () => {
+        if (isReportTabActive()) return;
+        const mod = getActiveModule();
+        appState.modules[mod.id] = createInitialModuleState(mod);
+        appState.transferNotice = null;
+        appState.reportStatusNotice = null;
+        renderAll();
+      });
+
+      generateReportBtn.addEventListener("click", () => {
+        recalculateAllModules();
+        appState.reportStatusNotice = "Данные всех трёх модулей актуализированы и сведены в отчёт.";
+        renderAll();
+      });
+
+      saveProjectBtn.addEventListener("click", () => {
+        recalculateAllModules();
+        const ok = saveProjectToStorage();
+        appState.reportStatusNotice = ok
+          ? "Проект сохранён в localStorage. При перезагрузке страницы состояние будет восстановлено."
+          : "Не удалось сохранить проект в localStorage.";
+        renderAll();
+      });
+
+      printReportBtn.addEventListener("click", () => {
+        recalculateAllModules();
+        renderReportView();
+        renderSummaryStrip();
+        window.print();
+      });
+
+      loadProjectFromStorage();
+      applyTheme(appState.theme);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
